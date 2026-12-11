@@ -3,6 +3,7 @@ using GAAPICommon.Messages;
 using Google.Protobuf;
 using NUnit.Framework;
 using System.Reflection;
+using System.Reflection.Emit;
 
 namespace GAAPICommon.Tests;
 
@@ -117,11 +118,15 @@ public class SemVerDtoTests
     [Test]
     public void FromAssembly_UsesInformationalVersion()
     {
-        Assembly assembly = typeof(SemVerDtoTests).Assembly;
+        const string informationalVersion = "1.0.0-rc.1";
+        var assemblyName = new AssemblyName("SemVerFixture") { Version = new Version(1, 0, 0, 0) };
+        AssemblyBuilder assembly = AssemblyBuilder.DefineDynamicAssembly(assemblyName, AssemblyBuilderAccess.RunAndCollect);
+        ConstructorInfo attributeConstructor = typeof(AssemblyInformationalVersionAttribute).GetConstructor([typeof(string)])!;
+        assembly.SetCustomAttribute(new CustomAttributeBuilder(attributeConstructor, [informationalVersion]));
 
         SemVerDto version = SemVerDto.FromAssembly(assembly);
 
-        Assert.That(version.ToVersionString(), Is.EqualTo("1.0.0-rc.1"));
+        Assert.That(version.ToVersionString(), Is.EqualTo(informationalVersion));
     }
 
     [Test]
