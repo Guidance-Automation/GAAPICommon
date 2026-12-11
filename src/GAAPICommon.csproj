@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net10.0</TargetFrameworks>
+		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
 		<PackageVersion>3.2.2</PackageVersion>
 		<Platforms>AnyCPU</Platforms>
 		<Authors>Ollie Sharratt</Authors>
@@ -29,11 +29,24 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="Google.Api.CommonProtos" Version="2.17.0" />
+
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
 		<PackageReference Include="Microsoft.AspNetCore.Grpc.JsonTranscoding" Version="10.*" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+		<PackageReference Include="Microsoft.AspNetCore.Grpc.JsonTranscoding" Version="11.*" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<None Include="..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<_OpenApiService Include="Protos\Services\**\*Service.proto" />
+		<_OpenApiGenerationOutput Include="@(_OpenApiService->'OpenApi\Services\%(RecursiveDir)%(Filename).swagger.json')" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -45,22 +58,16 @@
 		</Content>
 	</ItemGroup>
 
-	<ItemGroup>
-		<_OpenApiGenerationInput Include="Protos\**\*.proto" />
-		<_OpenApiGenerationInput Include="..\scripts\Generate-OpenApi.ps1" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Agents\AgentService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\FleetManager\FleetManagerService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Jobs\JobBuilderService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Jobs\JobsStateService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Jobs\JobStateService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Jobs\TaskStateService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Maps\MapService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Scheduling\SchedulingService.swagger.json" />
-		<_OpenApiGenerationOutput Include="OpenApi\Services\Servicing\ServicingService.swagger.json" />
-	</ItemGroup>
+	<Target Name="GenerateOpenApiDocuments" BeforeTargets="_GetPackageFiles;Pack">
+		<MSBuild Condition="'$(IsCrossTargetingBuild)' == 'true'" Projects="$(MSBuildProjectFullPath)"
+			Properties="TargetFramework=$(TargetFrameworks.Split(';')[0])" Targets="_GenerateOpenApiDocuments" />
+		<CallTarget Condition="'$(IsCrossTargetingBuild)' != 'true'" Targets="_GenerateOpenApiDocuments" />
+	</Target>
 
-	<Target Name="GenerateOpenApiDocuments" BeforeTargets="Pack" Inputs="@(_OpenApiGenerationInput)" Outputs="@(_OpenApiGenerationOutput)">
-		<Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\scripts\Generate-OpenApi.ps1&quot;" WorkingDirectory="$(MSBuildProjectDirectory)\.." />
+	<Target Name="_GenerateOpenApiDocuments" DependsOnTargets="Protobuf_ResolvePlatform"
+		Inputs="$(MSBuildProjectFullPath);$(MSBuildProjectDirectory)\..\scripts\Generate-OpenApi.ps1;@(Protobuf);$(ProjectAssetsFile)"
+		Outputs="@(_OpenApiGenerationOutput)">
+		<Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\scripts\Generate-OpenApi.ps1&quot; -ProtocPath &quot;$(Protobuf_ProtocFullPath)&quot; -StandardImportsPath &quot;$(Protobuf_StandardImportsPath)&quot; -CommonProtosPath &quot;$(GoogleApiCommonProtos_ProtosPath)&quot;" />
 	</Target>
 
 	<ItemGroup>
