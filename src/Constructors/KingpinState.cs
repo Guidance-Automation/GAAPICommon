@@ -187,4 +187,9 @@ public class KingpinState : IKingpinState
     /// Used internally to indicate if a reset is required.
     /// </summary>
     public bool ResetRequired { get; set; } = false;
+
+    /// <summary>
+    /// The current safety case.
+    /// </summary>
+    public byte SafetyCase { get; set; } = 0;
 }

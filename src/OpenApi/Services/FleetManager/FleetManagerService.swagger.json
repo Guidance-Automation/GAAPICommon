@@ -854,6 +854,10 @@
         },
         "ResetRequired": {
           "type": "boolean"
+        },
+        "SafetyCase": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },

@@ -214,7 +214,8 @@ public static class ExtensionMethods
             SerialNumber = dto.SerialNumber,
             IsConnected = dto.IsConnected,
             AttachmentError = dto.AttachmentError,
-            ResetRequired = dto.ResetRequired
+            ResetRequired = dto.ResetRequired,
+            SafetyCase = Convert.ToByte(dto.SafetyCase)
         };
     }
 
@@ -255,7 +256,8 @@ public static class ExtensionMethods
             SerialNumber = state.SerialNumber,
             IsConnected = state.IsConnected,
             AttachmentError = state.AttachmentError,
-            ResetRequired = state.ResetRequired
+            ResetRequired = state.ResetRequired,
+            SafetyCase = state.SafetyCase
         };
     }
 

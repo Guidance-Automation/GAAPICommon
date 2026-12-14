@@ -152,4 +152,9 @@ public interface IKingpinState : IKingpinStatusReporter
     /// Used internally to indicate if a reset is required.
     /// </summary>
     public bool ResetRequired { get; set; }
+
+    /// <summary>
+    /// The current safety case.
+    /// </summary>
+    public byte SafetyCase { get; set; }
 }
