@@ -47,4 +47,5 @@ message KingpinStateDto {
 	bool IsConnected = 30;
 	bool AttachmentError = 31;
 	bool ResetRequired = 32;
+	int32 SafetyCase = 33;
 }
