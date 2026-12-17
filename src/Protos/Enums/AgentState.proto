@@ -21,4 +21,5 @@ enum AgentState {
     Charging = 14;
     AttachmentError = 15;
     ManualMode = 16;
+    Calibrating = 17;
 }
