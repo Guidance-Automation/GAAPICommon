@@ -663,7 +663,8 @@
         "Offline",
         "Charging",
         "AttachmentError",
-        "ManualMode"
+        "ManualMode",
+        "Calibrating"
       ],
       "default": "Waiting"
     },
